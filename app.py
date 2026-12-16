@@ -12,6 +12,16 @@ from model import CLASSES, load_model, predict
 
 MODEL_FILE = Path("model.pt")
 TEST_FOLDER = Path("data/test")
+EXPERIMENTS = Path("experiments.csv")
+SURE_ENOUGH = 0.60          # below this probability, the app says "not sure"
+# Sorting rules used in most French towns: change them for your city.
+BINS = {
+    "cardboard": ("Yellow bin", "Flatten the box first."),
+    "glass": ("Glass container", "Bottles and jars only, without the lid. No drinking glasses."),
+    "metal": ("Yellow bin", "Empty the can. No need to wash it."),
+    "paper": ("Yellow bin", "Keep it dry. Dirty tissues go in general waste."),
+    "plastic": ("Yellow bin", "Empty the packaging and leave the cap on."),
+}
 
 st.set_page_config(page_title="Smart Bin")
 
@@ -22,8 +32,9 @@ def get_model(changed_at):          # reloaded only when model.pt changes
 
 
 def try_page(model):
-    # TO_DO 6: this page is yours. Change the texts, the colours, the layout, say which bin to use, add "not sure"...
+    # TO_DO 6: which bin to use, a "not sure" answer, the second guess.
     st.header("Which bin?")
+    st.caption("Take one object at a time, close up, on a plain background.")
     source = st.radio("Photo", ["Upload", "Camera"], horizontal=True)
     if source == "Upload":
         file = st.file_uploader("Choose a photo", type=["jpg", "jpeg", "png"])
@@ -33,17 +44,31 @@ def try_page(model):
         return
     image = ImageOps.exif_transpose(Image.open(file)).convert("RGB")        # phone photos: put them upright
     probabilities = predict(model, [image])[0].tolist()
-    best = max(range(len(CLASSES)), key=lambda i: probabilities[i])
+    ranking = sorted(range(len(CLASSES)), key=lambda i: probabilities[i], reverse=True)
+    best, second = ranking[0], ranking[1]
+    bin_name, advice = BINS[CLASSES[best]]
     left, right = st.columns(2)
     left.image(image)
-    right.metric(f"{probabilities[best]:.0%} sure", CLASSES[best].capitalize())
-    right.bar_chart(pd.Series(probabilities, index=CLASSES), horizontal=True)
+    with right:
+        st.metric(f"{probabilities[best]:.0%} sure", CLASSES[best].capitalize())
+        if probabilities[best] >= SURE_ENOUGH:
+            st.success(f"**{bin_name}.** {advice}")
+        else:
+            st.warning(f"Not sure: {CLASSES[best]} or {CLASSES[second]}? Try again closer, or with more light.")
+        st.bar_chart(pd.Series(probabilities, index=CLASSES), horizontal=True)
 
 
 def about_page():
     st.header("How we built it")
-    # TO_DO 7: tell visitors who you are, which model you chose, what you tried and what it changed.
-    st.write("Write your story here.")
+    # TO_DO 7: replace every [...] with your own words.
+    st.write("**Team:** [your two names], Master's students at Dauphine.")
+    st.write("**Our model:** [which one, and why].")
+    st.write("**Our idea:** [the change that helped most, and why you think it worked].")
+    st.write("**What still goes wrong:** [which materials get confused, and why].")
+    if EXPERIMENTS.exists():
+        st.subheader("What we tried")
+        st.dataframe(pd.read_csv(EXPERIMENTS), hide_index=True)
+        st.caption("Measured on 100 validation images: 2 or 3 points of difference may be luck.")
 
 
 # ------------------------------------------------------------------ submission page: complete, nothing to change
