@@ -14,13 +14,13 @@ from torchvision.datasets import ImageFolder
 from model import CLASSES, IMAGE_SIZE, build_model, eval_transform, load_model, predict, save_model
 
 # Your settings: change them, and write down what each change gives.
-MODEL = "mobilenet_v3_small"        # mobilenet_v3_small | resnet18 | efficientnet_b0
+MODEL = "resnet18"        # mobilenet_v3_small | resnet18 | efficientnet_b0
 EPOCHS = 15
 BATCH_SIZE = 32
 LEARNING_RATE = 1e-3                # for the new last layer
 OLD_LAYERS_RATE = 1e-4              # for the layers that already know ImageNet (used only if FREEZE = False)
 FREEZE = False                       # True: train only the last layer (fast) | False: train everything
-AUGMENT = False                     # True: random changes on the training images
+AUGMENT = True                     # True: random changes on the training images
 DEVICE = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
 
 # TO_DO 5: data augmentation. The photos are rotated, flipped and have different colours and lights:

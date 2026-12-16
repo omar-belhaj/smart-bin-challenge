@@ -1,3 +1,5 @@
 model,epochs,freeze,augment,learning rate,old layers rate,validation accuracy,with mirror
 mobilenet_v3_small,5,True,False,0.001,,0.65,0.65
 mobilenet_v3_small,15,False,False,0.001,0.0001,0.7,0.7
+mobilenet_v3_small,15,False,True,0.001,0.0001,0.69,0.69
+resnet18,15,False,True,0.001,0.0001,0.73,0.71
