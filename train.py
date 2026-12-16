@@ -15,11 +15,11 @@ from model import CLASSES, IMAGE_SIZE, build_model, eval_transform, load_model, 
 
 # Your settings: change them, and write down what each change gives.
 MODEL = "mobilenet_v3_small"        # mobilenet_v3_small | resnet18 | efficientnet_b0
-EPOCHS = 5
+EPOCHS = 15
 BATCH_SIZE = 32
 LEARNING_RATE = 1e-3                # for the new last layer
 OLD_LAYERS_RATE = 1e-4              # for the layers that already know ImageNet (used only if FREEZE = False)
-FREEZE = True                       # True: train only the last layer (fast) | False: train everything
+FREEZE = False                       # True: train only the last layer (fast) | False: train everything
 AUGMENT = False                     # True: random changes on the training images
 DEVICE = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
 
