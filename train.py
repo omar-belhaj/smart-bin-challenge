@@ -14,7 +14,7 @@ from torchvision.datasets import ImageFolder
 from model import CLASSES, IMAGE_SIZE, build_model, eval_transform, load_model, predict, save_model
 
 # Your settings: change them, and write down what each change gives.
-MODEL = "resnet18"        # mobilenet_v3_small | resnet18 | efficientnet_b0
+MODEL = "efficientnet_b0"        # mobilenet_v3_small | resnet18 | efficientnet_b0
 EPOCHS = 15
 BATCH_SIZE = 32
 LEARNING_RATE = 1e-3                # for the new last layer
@@ -120,12 +120,16 @@ def main():
         new = {id(p) for p in last.parameters()}
         groups.append({"params": [p for p in trainable if id(p) not in new], "lr": OLD_LAYERS_RATE})
     optimizer = torch.optim.AdamW(groups)
+    optimizer = torch.optim.AdamW(groups)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=EPOCHS)
+
     loss_fn = nn.CrossEntropyLoss()
 
     best = -1.0
     for epoch in range(1, EPOCHS + 1):
         start = time.time()
         loss = train_one_epoch(model, train_loader, optimizer, loss_fn)
+        scheduler.step()
         accuracy = evaluate(model, val_loader)
         kept = ""
         if accuracy > best:
