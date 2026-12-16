@@ -60,16 +60,20 @@ def try_page(model):
 
 def about_page():
     st.header("How we built it")
-    # TO_DO 7: replace every [...] with your own words.
-    st.write("**Team:** [your two names], Master's students at Dauphine.")
-    st.write("**Our model:** [which one, and why].")
-    st.write("**Our idea:** [the change that helped most, and why you think it worked].")
-    st.write("**What still goes wrong:** [which materials get confused, and why].")
+    st.write("**Team:**Omar Belhaj, Master's students at Dauphine.")
+    st.write("**Our model:** EfficientNet-B0, pretrained on ImageNet, with a new last layer for our 5 classes. "
+             "It gave our best leaderboard score: 70.4%.")
+    st.write("**Our steps on the leaderboard:** MobileNet, last layer only: 62.8%. MobileNet, whole network: 69.2%. "
+             "ResNet-18: 67.8%. EfficientNet-B0: 70.4%.")
+    st.write("**Our ideas:** random flips, rotations, crops and colours, so the model cannot learn the photos by heart. "
+             "Small learning rate for the old layers, and a rate that decreases slowly to make the end of the training more stable.")
+    st.write("**What surprised us:** ResNet-18 reached 73% on our validation images but only 67.8% on the leaderboard. "
+             "With 100 validation images, one lucky epoch can mislead us.")
+    st.write("**In the app:** it says which bin to use, and answers 'not sure' when the model is below 60%.")
     if EXPERIMENTS.exists():
         st.subheader("What we tried")
         st.dataframe(pd.read_csv(EXPERIMENTS), hide_index=True)
         st.caption("Measured on 100 validation images: 2 or 3 points of difference may be luck.")
-
 
 # ------------------------------------------------------------------ submission page: complete, nothing to change
 def predict_test_set(model):
